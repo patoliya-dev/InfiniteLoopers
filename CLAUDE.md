@@ -24,6 +24,16 @@ Entry point: `/build-ticket <TICKET-ID>`.
 
 Both scripts work from any directory. Agents use them instead of stack-specific commands.
 
+## Jira status
+| When | Move the ticket to |
+|---|---|
+| Work starts | In progress |
+| Every stage is committed, all tests and reviews pass, and the summary comment is added | Done |
+
+- Boards use different names. List the ticket's available transitions and match the status each one leads to, using its category and name. Never assume a name or ID.
+- If the ticket is unclear or a stage fails, it stays in progress. Never move a ticket backwards or change the workflow itself.
+- If a move fails, say so and carry on. It never blocks the work.
+
 ## OpenSpec
 The CLI is installed in this repo, not globally. Wherever a skill says `openspec ...`, run `npx --no-install openspec ...` from the repo root.
 

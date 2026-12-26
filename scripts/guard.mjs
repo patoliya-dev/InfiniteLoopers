@@ -1,11 +1,13 @@
 // Safety hooks, set up in .claude/settings.json. Claude Code runs this before each action.
 // - App code can only change after an engineer approves the ticket's spec.
 // - Commits only go through on a ticket branch, with that approval and passing tests.
+// - Commands that could do lasting damage are blocked, because agents run without permission prompts.
 // Exit code 2 blocks the action and shows the reason to the agent.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { join, relative, resolve, sep } from 'node:path';
 
 const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trimEnd();
@@ -60,7 +62,32 @@ function onEdit({ file_path: file, notebook_path: notebook }) {
   if (/^projects\/[^/]+\//.test(path)) requireApproval();
 }
 
+// Recursive deletes are fine inside the repo or the temp folder, and nowhere else.
+function deletesOutside(command) {
+  const inside = (path, folder) => path.startsWith(folder + sep);
+  return [...command.matchAll(/\brm\s+([^;&|\n]+)/g)].some(([, args]) => {
+    const words = args.replace(/["']/g, '').split(/\s+/).filter(Boolean);
+    if (!words.some((word) => /^(-[a-z]*r[a-z]*|--recursive)$/i.test(word))) return false;
+    return words.filter((word) => !word.startsWith('-') && !/[<>]/.test(word)).some((word) => {
+      const path = resolve(root, word);
+      return /^(~|\$\{?HOME)/.test(word) || path === root || inside(root, path) || path === join(root, '.git') || inside(path, join(root, '.git')) || !(inside(path, root) || inside(path, tmpdir()));
+    });
+  });
+}
+
+const dangers = [
+  [/(^|[\s;&|(])(sudo|doas)\s/, 'agents never use admin rights. Give the engineer the command to run.'],
+  [/\bgit\b[^\n;&|]*\spush\b[^\n;&|]*(\s--force|\s-[a-z]*f\b|\s--delete|\s--mirror|\s\+\w)/, 'force pushes and remote deletes can destroy the team\'s work.'],
+  [/\bgit\b[^\n;&|]*\spush\b[^\n;&|]*[\s:]main\b/, 'main only changes through a pull request.'],
+  [/\bgit\b[^\n;&|]*\s(reset\s[^\n;&|]*--hard|clean\s[^\n;&|]*-[a-z]*f)/, 'this deletes uncommitted work.'],
+  [/\b(curl|wget)\b[^\n;&]*\|\s*(ba|z|da)?sh\b/, 'never run a script straight from the internet.'],
+  [/\b(npm|pnpm|yarn)\s+publish\b/, 'agents never publish packages.'],
+  [/\b(cat|head|tail|less|more|sed|awk|grep|cp|strings|base64|xxd|od)\b[^\n;&|]*(^|[\s/"'=])\.env(?![\w.-])/, 'never read a .env file. Use: npm run setup -- <folder> --check'],
+];
+
 function onBash({ command = '' }) {
+  for (const [pattern, reason] of dangers) if (pattern.test(command)) block(reason);
+  if (deletesOutside(command)) block('this deletes files outside the project.');
   if (command.includes('ticket-approval')) block('only the engineer can approve a spec.');
   const writesToApp = />\s*["']?[^\s"'|;&]*projects\/\w/.test(command)
     || (/projects\/\w/.test(command) && /\b(tee|cp|mv|mkdir|touch|sed\s+-i|npm\s+(init|install|i|create)|npx\s+create)\b/.test(command));
