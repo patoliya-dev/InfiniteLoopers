@@ -10,6 +10,14 @@ Needs Node.js 22.20+.
 ./test.sh    # installs and runs all tests
 ```
 
+To run one test file, from this folder:
+
+```bash
+node --test test/todos-list.test.js
+```
+
+To build or extend this app from a ticket, see [the repo README](../../README.md#todo-app-run-test-and-build-a-ticket).
+
 ## Settings
 Optional. Set them in the environment or in `.env` (see `.env.example`).
 
