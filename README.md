@@ -73,6 +73,7 @@ Each app is created by a ticket, in the stack that ticket calls for. Every app h
 
 | App | Stack | Install and start | Test |
 |---|---|---|---|
+| [`todo-api`](projects/todo-api/README.md) | Node.js, SQLite | `projects/todo-api/start.sh` | `projects/todo-api/test.sh` |
 
 ## How token use stays low
 - Jira is read once per ticket and saved next to the spec.
