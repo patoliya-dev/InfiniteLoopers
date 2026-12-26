@@ -1,0 +1,31 @@
+{
+  "mcpServers": {
+    "atlassian": {
+      "type": "http",
+      "url": "https://mcp.atlassian.com/v2/mcp",
+      "headersHelper": "node scripts/mcp-headers.mjs"
+    },
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp"
+    },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN:-}",
+        "X-MCP-Toolsets": "pull_requests"
+      },
+      "headersHelper": "node scripts/mcp-headers.mjs"
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.88",
+        "--headless",
+        "--isolated"
+      ]
+    }
+  }
+}

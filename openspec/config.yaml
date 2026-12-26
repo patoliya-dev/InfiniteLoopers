@@ -1,0 +1,5 @@
+schema: spec-driven
+context: |
+  Apps live in projects/<app>/. Rules are in the root CLAUDE.md; each app's stack is in its own CLAUDE.md.
+  The ticket decides the app, stack and scope.
+  Keep artifacts short. Do not repeat the ticket text across files.

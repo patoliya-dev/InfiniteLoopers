@@ -1,0 +1,14 @@
+{
+  "name": "infinite-loopers",
+  "private": true,
+  "engines": {
+    "node": ">=22.20"
+  },
+  "scripts": {
+    "doctor": "node scripts/doctor.mjs",
+    "setup": "node scripts/setup.mjs"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "^2.4.2"
+  }
+}

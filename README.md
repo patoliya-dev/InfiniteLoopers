@@ -1,1 +1,80 @@
-# AIthon2026-2
+# InfiniteLoopers (AIthon 2026)
+
+An AI development workspace that turns a Jira ticket into tested, committed code with Claude Code and OpenSpec.
+
+## The ticket decides
+No app, stack, database, Jira site or repo is built into the agents. The ticket sets them. What it leaves open, the analyst proposes and an engineer approves before any code is written.
+
+## Workflow
+Jira ticket → analysis → specification → **human approval** → development → testing → review → commit → pull request → Jira comment
+
+Run it in Claude Code with `/build-ticket <TICKET-ID>`.
+
+| Part | Job | Model |
+|---|---|---|
+| `build-ticket` skill | Runs the steps in order | session model |
+| `analyst` | Reads Jira, writes the OpenSpec change | Sonnet |
+| `developer` | Implements one stage | Sonnet |
+| `tester` | Writes tests for each acceptance criterion | Sonnet |
+| `reviewer` | Checks spec match, security, quality | Sonnet |
+| `reporter` | Pushes, opens the PR, comments on Jira | Haiku |
+
+## Setup
+Needs Node.js 22.20+, Git and Claude Code. Google Chrome is only needed for tickets with a UI. Anything else an app needs is listed in its spec before it is built.
+
+```bash
+npm install
+npm run setup    # asks for missing keys and saves them in .env (ignored by Git)
+npm run doctor   # checks the setup
+```
+
+In Claude Code, run `/mcp`, approve the servers in `.mcp.json` and sign in to `atlassian` with your own account. The Jira site is found from the ticket ID, so nothing is hard-coded.
+
+If an app needs its own settings, `/build-ticket` names them and you add them with `npm run setup -- projects/<app>`. Keys are never typed into the chat.
+
+Without a GitHub token everything still runs, except that no pull request is opened.
+
+| MCP server | Used by | For |
+|---|---|---|
+| `atlassian` | analyst, reporter | Read tickets, comment, sub-tasks |
+| `github` | reporter | Pull requests |
+| `context7` | developer | Current library docs |
+| `playwright` | tester | Checking the UI in a browser |
+
+## Apps
+Each app is created by a ticket, in the stack that ticket calls for. Every app has the same two commands.
+
+| App | Stack | Install and start | Test |
+|---|---|---|---|
+
+## How token use stays low
+- Jira is read once per ticket and saved next to the spec.
+- Agents get file paths, not contents, and reply briefly.
+- Jira and PR chores run on a smaller model.
+- Setup checks and test runs are plain scripts.
+
+## Skills used
+| Skill | Source |
+|---|---|
+| `build-ticket`, `coding-standards` | Written for this repo |
+| `openspec`, `openspec-*` | Installed by OpenSpec into `.agents/skills/`, linked from `.claude/skills/` |
+
+## Key prompts
+The prompts that drive the workflow are `CLAUDE.md`, `.claude/agents/*.md` and `.claude/skills/build-ticket/SKILL.md`.
+
+## Practice tickets
+| Ticket | Spec, commits and test results |
+|---|---|
+| IL-3: base todo API | Not run yet |
+| IL-5: search, filters, sorting, pages | Not run yet |
+
+## Manual edits
+To be confirmed by the team before submission.
+
+## Layout
+```
+.claude/             agents and skills
+openspec/            specs and one change per ticket
+projects/<app>/      one folder per app, created by a ticket
+scripts/             setup check, key setup, MCP sign-in headers
+```
