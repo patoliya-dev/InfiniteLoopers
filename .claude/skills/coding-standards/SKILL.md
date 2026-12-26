@@ -1,0 +1,35 @@
+---
+name: coding-standards
+description: Coding and testing rules for every app under projects/, in any stack. Use when writing, testing or reviewing app code.
+---
+
+# Coding standards
+
+First read `projects/<app>/CLAUDE.md`. Its conventions win over the general rules here.
+
+## New app
+Create these with the first ticket, before any feature code:
+- `start.sh` and `test.sh`: executable, `set -euo pipefail`, `cd` to their own folder, install dependencies, then run. They must work on a fresh clone. `start.sh` uses the port the ticket gives.
+- `CLAUDE.md`, under 40 lines: stack and versions, folder structure, conventions, how tests start the app.
+- `.gitignore` for dependencies, build output, local data and `.env`. `.env.example` if there are settings.
+- A row in the Apps table of the root `README.md`.
+
+Use the stack's standard layout, official tools and a lock file. Add a dependency only when it saves real work.
+
+## Code
+- Keep transport, business rules and storage in separate layers.
+- Validate all input at the edge: types, lengths, allowed values, unknown fields.
+- Never build a query or command from raw input. Use parameters, escape search text, whitelist sort and filter fields.
+- Handle errors in one place. Use the ticket's exact status codes and messages. Never return stack traces or internal fields.
+- Changes that must happen together are atomic.
+- Settings come from the environment, with a working default. No secrets in code.
+- Small functions, clear names, no unused code.
+
+## UI (only if the ticket asks for one)
+- Every list has loading, empty and error states.
+- Label every control, keep it keyboard usable and readable on a phone.
+
+## Tests
+- Test through the public interface, such as HTTP for an API, against the really running app.
+- Use temporary storage and a free port. Never touch the developer's data.
+- Tests do not depend on each other or on their order.
