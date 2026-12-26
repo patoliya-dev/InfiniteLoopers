@@ -19,6 +19,21 @@ Run it in Claude Code with `/build-ticket <TICKET-ID>`.
 | `reviewer` | Checks spec match, security, quality | Sonnet |
 | `reporter` | Pushes, opens the PR, comments on Jira | Haiku |
 
+### Before, during and after a ticket
+| When | What happens | Who |
+|---|---|---|
+| Once per laptop | `npm install`, `npm run setup`, `npm run doctor`, sign in with `/mcp` | Engineer |
+| Before the spec | Checks the workspace and creates the ticket branch | `/build-ticket` |
+| Before any code | The spec lists the stack, tools, settings and keys. An engineer approves it | Analyst, engineer |
+| Before changing an existing app | Runs its current tests, to know it works | `/build-ticket` |
+| During the build | A new app gets its setup files first, then features, tests and review | Agents |
+| After the build | Starts the app to prove it runs, comments on Jira and shows the run command | `/build-ticket` |
+
+### How the agents work together
+Each agent is started by `/build-ticket` with its own context and replies in one fixed format: a status and numbered findings, each with an owner. For example, when the reviewer finds a security problem, that finding goes to the developer, who fixes it. The tests run again and the reviewer checks the fix. After three failed rounds, the command stops and asks an engineer.
+
+Every handoff is recorded in `handoffs.md` next to the ticket's spec. The developer updates the app's README in the same change, and the reviewer checks it against the code.
+
 ## Setup
 Needs Node.js 22.20+, Git and Claude Code. Google Chrome is only needed for tickets with a UI. Anything else an app needs is listed in its spec before it is built.
 

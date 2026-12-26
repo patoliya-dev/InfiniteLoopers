@@ -18,19 +18,29 @@ Do not read code or diffs yourself. Run the steps in order. If there is no ticke
 5. **Tools**: if a needed system tool is missing, give the engineer the install command and wait. Never install system software yourself.
 6. **Sub-tasks**: if new ones were approved, run `analyst` (task: create sub-tasks).
 
+7. **Baseline** (existing app only): run `npm run setup -- projects/<app> --check`, then `projects/<app>/test.sh`. If it fails before any change, show the engineer the failures and ask whether to fix them first. A new app has no baseline: its first task creates the setup files.
+
+## Passing findings on
+Agents reply with the handoff block in `CLAUDE.md`. Send each finding, unchanged, to its `owner`, all findings for one owner in one message. Continue the same agent instead of starting a new one when you can.
+- A spec finding stops the build: `analyst` updates the spec, then the engineer approves the change.
+- A disputed finding goes back to the agent that raised it once. If they still disagree, ask the engineer.
+- After each step, add one line to `handoffs.md` in the change folder: stage, agent, status, finding numbers and result.
+
 ## Missing keys
 Never ask for a key in chat and never read a `.env` file. Name what is missing, ask the engineer to run the setup command in a terminal, and wait until they say it is done.
 
 ## Build (repeat for each stage, in order)
-7. **Implement**: run `developer` with this stage's tasks only.
-8. **Test**: run `npm run setup -- projects/<app> --check`. If it reports MISSING, ask for those settings as described above. Then run `tester`. On failure, send the failures to `developer`, then run `projects/<app>/test.sh` yourself. Do not run `tester` again unless tests are missing.
-9. **Review**: run `reviewer` for this stage. On FAIL, send the findings to `developer`, then repeat from `test.sh`.
-10. **Commit**: `$ARGUMENTS: <summary>`, adding `(<SUB-TASK-ID>)` if the stage has one.
-11. **Close**: if the stage has a sub-task, run `reporter` (task: close sub-task).
+8. **Implement**: run `developer` with this stage's tasks only.
+9. **Test**: run `npm run setup -- projects/<app> --check`. If it reports MISSING, ask for those settings as described above. Then run `tester`. On FAIL, pass the findings on, then run `projects/<app>/test.sh` yourself. Do not run `tester` again unless tests are missing.
+10. **Review**: run `reviewer` for this stage. On FAIL, pass the findings on, run `test.sh`, then review again.
+11. **Commit**: `$ARGUMENTS: <summary>`, adding `(<SUB-TASK-ID>)` if the stage has one.
+12. **Close**: if the stage has a sub-task, run `reporter` (task: close sub-task).
 
 ## Finish
-12. **Archive**: use the `openspec-archive-change` skill so `openspec/specs/` matches the app. If it offers to sync the specs, sync them: the engineer already approved them. Check with `npx --no-install openspec validate --specs --no-interactive`, then commit with the same message format.
-13. **Report**: run `reporter` (task: publish). The Jira comment is required. The push and PR are optional: if they fail, tell the engineer why and finish.
+13. **Run check**: start the app with `projects/<app>/start.sh` in the background, confirm it answers on its port, then stop only the process you started. On failure, treat it as a `developer` finding, then test and commit the fix.
+14. **Archive**: use the `openspec-archive-change` skill so `openspec/specs/` matches the app. If it offers to sync the specs, sync them: the engineer already approved them. Check with `npx --no-install openspec validate --specs --no-interactive`, then commit with the same message format.
+15. **Report**: run `reporter` (task: publish). The Jira comment is required. The push and PR are optional: if they fail, tell the engineer why and finish.
+16. **Hand over**: tell the engineer the start command, the address, the test command and any setting still missing.
 
 If a stage still fails after 3 fix rounds, stop and report. Never commit or push failing code.
 When run again, skip stages already committed.
