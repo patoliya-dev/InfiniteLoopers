@@ -23,6 +23,9 @@ Entry point: `/build-ticket <TICKET-ID>`.
 
 Both scripts work from any directory. Agents use them instead of stack-specific commands.
 
+## OpenSpec
+The CLI is installed in this repo, not globally. Wherever a skill says `openspec ...`, run `npx --no-install openspec ...` from the repo root.
+
 ## Rules
 - No code before an engineer approves the spec.
 - The ticket's contract is exact: paths, fields, status codes, messages, ports.

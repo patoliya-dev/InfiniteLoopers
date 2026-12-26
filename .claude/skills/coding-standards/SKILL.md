@@ -18,12 +18,21 @@ Use the stack's standard layout, official tools and a lock file. Add a dependenc
 
 ## Code
 - Keep transport, business rules and storage in separate layers.
-- Validate all input at the edge: types, lengths, allowed values, unknown fields.
+- Validate all input at the edge: types, lengths, allowed values.
 - Never build a query or command from raw input. Use parameters, escape search text, whitelist sort and filter fields.
 - Handle errors in one place. Use the ticket's exact status codes and messages. Never return stack traces or internal fields.
 - Changes that must happen together are atomic.
 - Settings come from the environment, with a working default. No secrets in code.
 - Small functions, clear names, no unused code.
+
+## When the ticket is silent
+Do what the existing app already does. Otherwise:
+- Ignore unknown fields and query parameters. Never store them.
+- Check in this order: body can be read, the item exists, fields are valid, business rules.
+- A badly formed ID gives the same "not found" response as an unknown one.
+- A wrong type gives that field's own validation error, never a 500.
+- A rejected request changes nothing.
+- A partial update leaves unsent fields alone. `null` clears only optional fields.
 
 ## UI (only if the ticket asks for one)
 - Every list has loading, empty and error states.

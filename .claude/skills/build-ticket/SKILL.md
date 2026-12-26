@@ -14,7 +14,7 @@ Do not read code or diffs yourself. Run the steps in order. If there is no ticke
 1. **Check**: run `npm run doctor`. Stop on any FAIL. A WARN never blocks: GitHub is optional.
 2. **Branch**: switch to `$ARGUMENTS` if it exists. Otherwise create it from the latest `main`.
 3. **Specify**: run `analyst` (task: specify). If it returns questions, they are now a comment on the ticket. Ask the engineer too. If answered, run it again with the answers. If not, stop.
-4. **Approve**: show the summary, project folder, stack, anything to install, acceptance criteria, stages and the change folder path. **Stop and wait for approval.** For requested changes, run `analyst` again and ask again.
+4. **Approve**: show the summary, project folder, stack, anything to install, assumptions, acceptance criteria, stages and the change folder path. **Stop and wait for approval.** For requested changes, run `analyst` again and ask again.
 5. **Tools**: if a needed system tool is missing, give the engineer the install command and wait. Never install system software yourself.
 6. **Sub-tasks**: if new ones were approved, run `analyst` (task: create sub-tasks).
 
@@ -26,7 +26,7 @@ Do not read code or diffs yourself. Run the steps in order. If there is no ticke
 11. **Close**: if the stage has a sub-task, run `reporter` (task: close sub-task).
 
 ## Finish
-12. **Archive**: use the `openspec-archive-change` skill so `openspec/specs/` matches the app. Commit it with the same message format.
+12. **Archive**: use the `openspec-archive-change` skill so `openspec/specs/` matches the app. If it offers to sync the specs, sync them: the engineer already approved them. Check with `npx --no-install openspec validate --specs --no-interactive`, then commit with the same message format.
 13. **Report**: run `reporter` (task: publish). The Jira comment is required. The push and PR are optional: if they fail, tell the engineer why and finish.
 
 If a stage still fails after 3 fix rounds, stop and report. Never commit or push failing code.
