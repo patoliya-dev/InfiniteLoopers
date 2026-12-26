@@ -60,10 +60,10 @@ test('every field is stored, app-set fields are ignored and the title is trimmed
 
 test('todos are listed in creation order with their total', async (t) => {
   const app = await startApp(t);
-  assert.deepEqual(await app.request('GET', '/todos'), { status: 200, body: { data: [], total: 0 } });
+  assert.deepEqual(await app.request('GET', '/todos'), { status: 200, body: { data: [], total: 0, page: 1, limit: 20 } });
   const created = [];
   for (const title of ['c', 'a', 'b']) created.push((await app.request('POST', '/todos', { title })).body);
-  assert.deepEqual((await app.request('GET', '/todos')).body, { data: created, total: 3 });
+  assert.deepEqual((await app.request('GET', '/todos')).body, { data: created, total: 3, page: 1, limit: 20 });
 });
 
 const INVALID = [
@@ -100,7 +100,7 @@ test('invalid fields give their error on create and update, and change nothing',
   for (const body of [{}, { description: 5 }]) {
     assert.deepEqual(await app.request('POST', '/todos', body), error(400, 'Title is required'));
   }
-  assert.deepEqual((await app.request('GET', '/todos')).body, { data: [todo], total: 1 });
+  assert.deepEqual((await app.request('GET', '/todos')).body, { data: [todo], total: 1, page: 1, limit: 20 });
 });
 
 test('patch changes only the fields sent and updates updatedAt', async (t) => {

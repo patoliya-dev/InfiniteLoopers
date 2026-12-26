@@ -1,5 +1,5 @@
 import { ApiError } from './http.js';
-import { parseId, todoFields } from './validate.js';
+import { listQuery, parseId, todoFields } from './validate.js';
 
 const DEFAULTS = { description: null, status: 'TODO', priority: 'MEDIUM', dueDate: null, categoryId: null };
 const COLLECTION = /^\/todos$/;
@@ -51,9 +51,13 @@ export function todoRoutes(db) {
     {
       method: 'GET',
       path: COLLECTION,
-      handle() {
-        const data = db.todos.list().map((todo) => toTodo(db, todo));
-        return { status: 200, payload: { data, total: data.length } };
+      handle({ query }) {
+        const { overdue, sort, order, page, limit, ...filters } = listQuery(query);
+        // Overdue means due before today in UTC.
+        filters.dueBefore = overdue ? now().slice(0, 10) : null;
+        const todos = db.todos.list(filters, { sort, order, limit, offset: (page - 1) * limit });
+        const data = todos.map((todo) => toTodo(db, todo));
+        return { status: 200, payload: { data, total: db.todos.count(filters), page, limit } };
       },
     },
     {

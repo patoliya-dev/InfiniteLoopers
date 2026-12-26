@@ -12,6 +12,7 @@ JavaScript (ES modules) on Node >=22.20: `node:http`, `node:sqlite`, `node:test`
 - Schema and queries: `src/db.js`
 - Categories: `src/categories.js`, `test/categories.test.js`
 - Todos, including the rule for moving to DONE: `src/todos.js`, `test/todos.test.js`
+- Todo list filters, search, sorting and paging: `listQuery` in `src/validate.js`, the queries in `src/db.js`, `test/todos-list.test.js`
 - Subtasks and the DONE todo rules: `src/subtasks.js`, `test/subtasks.test.js`
 - Stage 1 acceptance (categories, run and test scripts): `test/acceptance-stage1.test.js`
 - Stage 2 acceptance (todos): `test/acceptance-stage2.test.js`

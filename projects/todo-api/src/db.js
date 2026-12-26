@@ -32,10 +32,31 @@ const SCHEMA = `
 const TODO_COLUMNS = `id, title, description, status, priority, due_date AS dueDate,
   category_id AS categoryId, created_at AS createdAt, updated_at AS updatedAt`;
 
+// A null parameter leaves its filter out.
+const TODO_FILTERS = `
+  (:status IS NULL OR status = :status)
+  AND (:priority IS NULL OR priority = :priority)
+  AND (:categoryId IS NULL OR category_id = :categoryId)
+  AND (:search IS NULL
+    OR instr(lower_text(title), lower_text(:search)) > 0
+    OR instr(lower_text(description), lower_text(:search)) > 0)
+  AND (:dueBefore IS NULL OR (due_date < :dueBefore AND status <> 'DONE'))`;
+
+const PRIORITY_RANK = `CASE priority WHEN 'LOW' THEN 1 WHEN 'MEDIUM' THEN 2 ELSE 3 END`;
+
+// Ids follow creation order, so they also keep ties in that order.
+const TODO_ORDERS = {
+  createdAt: { asc: 'id ASC', desc: 'id DESC' },
+  dueDate: { asc: 'due_date ASC NULLS LAST, id', desc: 'due_date DESC NULLS LAST, id' },
+  priority: { asc: `${PRIORITY_RANK} ASC, id`, desc: `${PRIORITY_RANK} DESC, id` },
+};
+
 export function openDatabase(file) {
   mkdirSync(dirname(file), { recursive: true });
   const database = new DatabaseSync(file);
   database.exec(SCHEMA);
+  // SQLite's own lower() changes only ASCII letters.
+  database.function('lower_text', { deterministic: true }, (text) => text?.toLowerCase() ?? null);
 
   const findByKey = database.prepare('SELECT id, name FROM categories WHERE name_key = ?');
   const insert = database.prepare('INSERT INTO categories (name, name_key) VALUES (?, ?) RETURNING id, name');
@@ -47,7 +68,7 @@ export function openDatabase(file) {
     INSERT INTO todos (title, description, status, priority, due_date, category_id, created_at, updated_at)
     VALUES (:title, :description, :status, :priority, :dueDate, :categoryId, :createdAt, :updatedAt)
     RETURNING ${TODO_COLUMNS}`);
-  const listTodos = database.prepare(`SELECT ${TODO_COLUMNS} FROM todos ORDER BY id`);
+  const countTodos = database.prepare(`SELECT COUNT(*) AS total FROM todos WHERE ${TODO_FILTERS}`);
   const findTodo = database.prepare(`SELECT ${TODO_COLUMNS} FROM todos WHERE id = ?`);
   const updateTodo = database.prepare(`
     UPDATE todos SET title = :title, description = :description, status = :status, priority = :priority,
@@ -96,7 +117,13 @@ export function openDatabase(file) {
     },
     todos: {
       insert: (todo) => insertTodo.get(todo),
-      list: () => listTodos.all(),
+      // sort and order only pick one of the fixed ORDER BY clauses.
+      list: (filters, { sort, order, limit, offset }) =>
+        database
+          .prepare(`SELECT ${TODO_COLUMNS} FROM todos WHERE ${TODO_FILTERS}
+            ORDER BY ${TODO_ORDERS[sort][order]} LIMIT :limit OFFSET :offset`)
+          .all({ ...filters, limit, offset }),
+      count: (filters) => countTodos.get(filters).total,
       find: (id) => findTodo.get(id),
       // createdAt never changes, so it is not a parameter of the update.
       update: ({ createdAt, ...todo }) => updateTodo.get(todo),
