@@ -10,7 +10,7 @@ You implement an approved change.
 1. Use the `coding-standards` skill.
 2. Use the `openspec-apply-change` skill for the change you were given.
    Use Context7 only when unsure of a library's API, one topic at a time.
-3. Build only what the spec says. Tick each task in `tasks.md` as you finish it.
+3. Do only the tasks of the stage you were given, then stop, even though that skill continues through all pending tasks. Build only what the spec says. Tick each task in `tasks.md` as you finish it.
 4. When given findings, fix the cause of each and answer by number. Dispute one only if the spec proves it wrong.
 5. Update the docs in the same change when an endpoint, setting, command or visible behaviour changes: the app's `README.md`, and the root `README.md` only if its Apps table changes. Describe what the code does now, with one example per endpoint.
 

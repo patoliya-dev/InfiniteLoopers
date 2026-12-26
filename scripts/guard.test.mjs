@@ -37,7 +37,7 @@ test('code is blocked until the engineer approves the current spec', () => {
   assert.ok(edit('projects/app/a.js').blocked);
   assert.ok(bash('echo hi > projects/app/a.js').blocked);
   assert.ok(!bash('ls projects/app 2>/dev/null').blocked);
-  for (const reply of ['no', 'yes but change the port', 'what is approved?', '<task>approved</task>']) {
+  for (const reply of ['yes', 'ok', 'approved', 'approve AB-12', 'approve AB-1 but change the port', 'no', 'yes but change the port', 'what is approved?', '<task>approved</task>']) {
     say(reply);
     assert.ok(edit('projects/app/a.js').blocked, reply);
   }
@@ -50,8 +50,30 @@ test('a changed spec needs approval again, ticking tasks does not', () => {
   assert.ok(!edit('projects/app/a.js').blocked);
   appendFileSync(join(change, 'specs/demo/spec.md'), ' v2');
   assert.ok(edit('projects/app/a.js').blocked);
-  say('ok');
+  say('approve AB-1');
   assert.ok(!edit('projects/app/a.js').blocked);
+});
+
+test('changes a command hides are caught', () => {
+  const spec = join(change, 'specs/demo/spec.md');
+  const file = join(root, 'projects/app/hidden.js');
+  const run = (event, id, command) => hook({ hook_event_name: event, tool_name: 'Bash', tool_use_id: id, tool_input: { command } });
+  mkdirSync(join(root, 'projects/app'), { recursive: true });
+  appendFileSync(spec, ' v3');
+  assert.ok(bash('cd projects/app && echo x > a.js').blocked);
+  assert.ok(!bash('cd projects/app && ls 2>/dev/null').blocked);
+  assert.ok(!run('PreToolUse', 'one', 'python3 gen.py').blocked);
+  writeFileSync(file, 'x');
+  const after = run('PostToolUse', 'one', 'python3 gen.py');
+  assert.ok(after.blocked);
+  assert.match(after.reason, /hidden\.js/);
+  run('PreToolUse', 'two', 'ls');
+  assert.ok(!run('PostToolUse', 'two', 'ls').blocked, 'older files are not blamed on this command');
+  say('approve AB-1');
+  run('PreToolUse', 'three', 'python3 gen.py');
+  writeFileSync(file, 'xyz');
+  assert.ok(!run('PostToolUse', 'three', 'python3 gen.py').blocked);
+  rmSync(file);
 });
 
 test('agents cannot approve for themselves', () => {

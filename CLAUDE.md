@@ -28,10 +28,10 @@ Both scripts work from any directory. Agents use them instead of stack-specific 
 | When | Move the ticket to |
 |---|---|
 | Work starts | In progress |
-| Every stage is committed, all tests and reviews pass, and the summary comment is added | Done |
+| Every stage is committed, all tests and reviews pass, the branch is pushed and the summary comment is added | Done, sub-tasks first |
 
 - Boards use different names. List the ticket's available transitions and match the status each one leads to, using its category and name. Never assume a name or ID.
-- If the ticket is unclear or a stage fails, it stays in progress. Never move a ticket backwards or change the workflow itself.
+- If the ticket is unclear, a stage fails or the push fails, it stays in progress. Never move a ticket backwards or change the workflow itself.
 - If a move fails, say so and carry on. It never blocks the work.
 
 ## OpenSpec

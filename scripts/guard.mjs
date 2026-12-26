@@ -5,7 +5,7 @@
 // Exit code 2 blocks the action and shows the reason to the agent.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve, sep } from 'node:path';
 
@@ -32,25 +32,55 @@ function specFingerprint(ticket) {
   return hash.digest('hex');
 }
 
-function requireApproval() {
+const readJson = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {});
+
+// Why app code may not change right now, or undefined if it may.
+function approvalProblem() {
   const ticket = branch();
-  if (ticket === 'main') block('app code never changes on main. Run /build-ticket <TICKET-ID>, which creates a branch.');
-  if (!isTicket(ticket)) return;
+  if (ticket === 'main') return 'app code never changes on main. Run /build-ticket <TICKET-ID>, which creates a branch.';
+  if (!isTicket(ticket)) return undefined;
   const spec = specFingerprint(ticket);
-  if (!spec) block(`${ticket} has no spec yet. Write it and get it approved first.`);
-  const approvals = existsSync(approvalFile()) ? JSON.parse(readFileSync(approvalFile(), 'utf8')) : {};
-  if (approvals[ticket] !== spec) block(`the current spec for ${ticket} is not approved. Show it to the engineer and ask them to reply "approve ${ticket}". Only their own message counts.`);
+  if (!spec) return `${ticket} has no spec yet. Write it and get it approved first.`;
+  if (readJson(approvalFile())[ticket] === spec) return undefined;
+  return `the current spec for ${ticket} is not approved. Show it to the engineer and ask them to reply "approve ${ticket}". Only their own message counts.`;
+}
+
+function requireApproval() {
+  const problem = approvalProblem();
+  if (problem) block(problem);
+}
+
+// Uncommitted app files with their size and time, to see what a command changed.
+function appFiles() {
+  const lines = git('status', '--porcelain', '-z', '--no-renames', '--untracked-files=all', '--', 'projects').split('\0').filter(Boolean);
+  return Object.fromEntries(lines.map((line) => {
+    const info = statSync(join(root, line.slice(3)), { throwIfNoEntry: false });
+    return [line.slice(3), info ? `${info.size}:${info.mtimeMs}` : 'deleted'];
+  }));
+}
+const snapshotFile = (id) => join(tmpdir(), `guard-${createHash('sha256').update(`${root}:${id}`).digest('hex').slice(0, 16)}.json`);
+
+// Catches app changes that the command text did not reveal, such as writes from a script.
+function afterBash({ tool_use_id: id }) {
+  const file = snapshotFile(id);
+  if (!existsSync(file)) return;
+  const before = readJson(file);
+  rmSync(file);
+  const now = appFiles();
+  const changed = [...new Set([...Object.keys(before), ...Object.keys(now)])].filter((name) => before[name] !== now[name]);
+  const problem = changed.length && approvalProblem();
+  if (problem) block(`that command changed app files, but ${problem} Stop, and undo only what the command changed: ${changed.slice(0, 10).join(', ')}`);
 }
 
 function onPrompt({ prompt = '' }) {
   const text = prompt.replace(/<(ide_\w+|system-reminder)>[\s\S]*?<\/\1>/g, '').trim();
   const ticket = branch();
   if (!isTicket(ticket)) return;
-  const words = 'yes|yep|ok|okay|approved?|lgtm|proceed|go ahead|looks good';
-  const isApproval = new RegExp(`^(${words})([\\s,.!]+(${words}|please|pls|the|this|spec|it|${ticket}))*[\\s.!]*$`, 'i').test(text);
+  // The ticket ID is required, so a "yes" to some other question never approves a spec.
+  const isApproval = new RegExp(`^(yes[\\s,.!]+)?approved?\\s+${ticket}[\\s.!]*$`, 'i').test(text);
   const spec = isApproval && specFingerprint(ticket);
   if (!spec) return;
-  const approvals = existsSync(approvalFile()) ? JSON.parse(readFileSync(approvalFile(), 'utf8')) : {};
+  const approvals = readJson(approvalFile());
   if (approvals[ticket] === spec) return;
   writeFileSync(approvalFile(), JSON.stringify({ ...approvals, [ticket]: spec }));
   console.log(`The engineer approved the current spec for ${ticket}. If the spec changes, it needs approval again.`);
@@ -85,13 +115,16 @@ const dangers = [
   [/\b(cat|head|tail|less|more|sed|awk|grep|cp|strings|base64|xxd|od)\b[^\n;&|]*(^|[\s/"'=])\.env(?![\w.-])/, 'never read a .env file. Use: npm run setup -- <folder> --check'],
 ];
 
-function onBash({ command = '' }) {
+function onBash({ command = '' }, { cwd = root, tool_use_id: id }) {
   for (const [pattern, reason] of dangers) if (pattern.test(command)) block(reason);
   if (deletesOutside(command)) block('this deletes files outside the project.');
   if (command.includes('ticket-approval')) block('only the engineer can approve a spec.');
   const writesToApp = />\s*["']?[^\s"'|;&]*projects\/\w/.test(command)
     || (/projects\/\w/.test(command) && /\b(tee|cp|mv|mkdir|touch|sed\s+-i|npm\s+(init|install|i|create)|npx\s+create)\b/.test(command));
-  if (writesToApp) requireApproval();
+  const worksInApp = /^projects\/\w/.test(relative(root, cwd)) || /\b(cd|pushd)\s+["']?[^\s"';&|]*projects\/\w/.test(command);
+  const writes = />(?!\s*(&|\/dev\/|\/tmp\/))|\b(tee|cp|mv|mkdir|touch|rm|sed\s+-i|(npm|pnpm|yarn)\s+(init|install|i|ci|add|create)|npx\s+create)\b/.test(command);
+  if (writesToApp || (worksInApp && writes)) requireApproval();
+  if (id && approvalProblem()) writeFileSync(snapshotFile(id), JSON.stringify(appFiles()));
   if (/\bgit\b(\s+-[cC]\s+\S+)*\s+commit\b/.test(command)) onCommit(command);
 }
 
@@ -112,10 +145,17 @@ function onCommit(command) {
   }
 }
 
+// For a restarted run: node scripts/guard.mjs --status
+if (process.argv.includes('--status')) {
+  console.log(approvalProblem() ?? (isTicket(branch()) ? `The current spec for ${branch()} is approved.` : 'Not on a ticket branch.'));
+  process.exit(0);
+}
+
 try {
   const input = JSON.parse(readFileSync(0, 'utf8'));
   if (input.hook_event_name === 'UserPromptSubmit') onPrompt(input);
-  else if (input.tool_name === 'Bash') onBash(input.tool_input);
+  else if (input.hook_event_name.startsWith('PostToolUse')) afterBash(input);
+  else if (input.tool_name === 'Bash') onBash(input.tool_input, input);
   else onEdit(input.tool_input);
 } catch (error) {
   block(`the safety check itself failed (${error.message}). Tell the engineer.`);
