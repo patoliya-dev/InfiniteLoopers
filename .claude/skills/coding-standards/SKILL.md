@@ -1,24 +1,44 @@
 ---
 name: coding-standards
-description: Coding and testing rules for projects/todo-app. Use when writing, testing or reviewing its code.
+description: Coding and testing rules for every app under projects/, in any stack. Use when writing, testing or reviewing app code.
 ---
 
 # Coding standards
 
-## Structure
-- `src/routes/`: HTTP only.
-- `src/services/`: business rules.
-- `src/repositories/`: SQL only.
-- `test/`: tests.
+First read `projects/<app>/CLAUDE.md`. Its conventions win over the general rules here.
+
+## New app
+Create these with the first ticket, before any feature code:
+- `start.sh` and `test.sh`: executable, `set -euo pipefail`, `cd` to their own folder, install dependencies, then run. They must work on a fresh clone. `start.sh` uses the port the ticket gives.
+- `CLAUDE.md`, under 40 lines: stack and versions, folder structure, conventions, how tests start the app.
+- `.gitignore` for dependencies, build output, local data and `.env`. `.env.example` if there are settings.
+- A row in the Apps table of the root `README.md`.
+
+Use the stack's standard layout, official tools and a lock file. Add a dependency only when it saves real work.
 
 ## Code
-- Validate every input before it reaches a service.
-- Use parameterised SQL. Never build SQL from input strings. Whitelist sort and filter fields.
-- Handle errors in one place. Never return stack traces.
-- Use the status codes and error shape from the spec.
-- Small functions, clear names, no unused code or dependencies.
-- Database path comes from an environment variable. Keep the database and `node_modules/` in `.gitignore`.
+- Keep transport, business rules and storage in separate layers.
+- Validate all input at the edge: types, lengths, allowed values.
+- Never build a query or command from raw input. Use parameters, escape search text, whitelist sort and filter fields.
+- Handle errors in one place. Use the ticket's exact status codes and messages. Never return stack traces or internal fields.
+- Changes that must happen together are atomic.
+- Settings come from the environment, with a working default. No secrets in code.
+- Small functions, clear names, no unused code.
+
+## When the ticket is silent
+Do what the existing app already does. Otherwise:
+- Ignore unknown fields and query parameters. Never store them.
+- Check in this order: body can be read, the item exists, fields are valid, business rules.
+- A badly formed ID gives the same "not found" response as an unknown one.
+- A wrong type gives that field's own validation error, never a 500.
+- A rejected request changes nothing.
+- A partial update leaves unsent fields alone. `null` clears only optional fields.
+
+## UI (only if the ticket asks for one)
+- Every list has loading, empty and error states.
+- Label every control, keep it keyboard usable and readable on a phone.
 
 ## Tests
-- Call the API over HTTP.
-- Each test run uses its own temporary database.
+- Test through the public interface, such as HTTP for an API, against the really running app.
+- Use temporary storage and a free port. Never touch the developer's data.
+- Tests do not depend on each other or on their order.
