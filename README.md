@@ -1,1 +1,1 @@
-# AIthon2026-2
+# AIthon2026
