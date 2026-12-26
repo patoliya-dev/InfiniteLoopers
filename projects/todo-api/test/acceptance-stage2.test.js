@@ -35,19 +35,19 @@ async function createFull(app) {
 
 test('AC1: todos are created, listed, read, patched and deleted as described', async (t) => {
   const app = await startApp(t);
-  assert.deepEqual(await app.request('GET', '/todos'), { status: 200, body: { data: [], total: 0 } });
+  assert.deepEqual(await app.request('GET', '/todos'), { status: 200, body: { data: [], total: 0, page: 1, limit: 20 } });
   const todos = [];
   for (const title of ['one', 'two', 'three']) todos.push(await create(app, { title }));
   // Changing a todo must not move it in the list.
   const patched = await app.request('PATCH', `/todos/${todos[0].id}`, { title: 'one again' });
   assert.equal(patched.status, 200);
-  assert.deepEqual(await app.request('GET', '/todos?status=DONE&limit=1'), {
+  assert.deepEqual(await app.request('GET', '/todos'), {
     status: 200,
-    body: { data: [patched.body, todos[1], todos[2]], total: 3 },
+    body: { data: [patched.body, todos[1], todos[2]], total: 3, page: 1, limit: 20 },
   });
   assert.deepEqual(await app.request('GET', `/todos/${todos[1].id}`), { status: 200, body: todos[1] });
   assert.deepEqual(await app.request('DELETE', `/todos/${todos[1].id}`), { status: 204, body: undefined });
-  assert.deepEqual((await app.request('GET', '/todos')).body, { data: [patched.body, todos[2]], total: 2 });
+  assert.deepEqual((await app.request('GET', '/todos')).body, { data: [patched.body, todos[2]], total: 2, page: 1, limit: 20 });
   assert.equal((await create(app, { title: 'four' })).id, '4', 'ids are never reused');
 });
 
@@ -124,7 +124,7 @@ test('AC5: POST and PATCH reject each bad field with its exact message and chang
       assert.deepEqual(patched, error(400, message), `PATCH ${label}`);
     }
   }
-  assert.deepEqual((await app.request('GET', '/todos')).body, { data: [todo], total: 1 });
+  assert.deepEqual((await app.request('GET', '/todos')).body, { data: [todo], total: 1, page: 1, limit: 20 });
 });
 
 test('AC5: the first bad field is reported, and a missing title comes first', async (t) => {
@@ -149,7 +149,7 @@ test('AC5: a bad body is checked before the todo, and the todo before its fields
     }
   }
   assert.deepEqual(await app.request('PATCH', '/todos/999', { title: '' }), error(404, 'Todo not found'));
-  assert.deepEqual((await app.request('GET', '/todos')).body, { data: [todo], total: 1 });
+  assert.deepEqual((await app.request('GET', '/todos')).body, { data: [todo], total: 1, page: 1, limit: 20 });
 });
 
 test('AC5: unknown and badly formed todo ids give 404 Todo not found', async (t) => {

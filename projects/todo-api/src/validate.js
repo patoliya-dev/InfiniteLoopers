@@ -74,6 +74,35 @@ export function subtaskFields(body) {
   return fields;
 }
 
+const OVERDUE = ['true', 'false'];
+const SORTS = ['createdAt', 'dueDate', 'priority'];
+const ORDERS = ['asc', 'desc'];
+
+// A whole number from 1 to max, written as plain digits.
+function wholeNumber(value, max, message) {
+  const number = /^[1-9]\d*$/.test(value) ? Number(value) : undefined;
+  if (number === undefined || number > max) throw new ApiError(400, message);
+  return number;
+}
+
+// Returns every list parameter, with null for a filter that was not sent. The first value of a repeated
+// parameter is used. The order here decides which error is reported first.
+export function listQuery(query) {
+  const optional = (name, rule) => (query.has(name) ? rule(query.get(name)) : null);
+  return {
+    status: optional('status', (value) => oneOf(STATUSES, 'status', value.toUpperCase())),
+    priority: optional('priority', (value) => oneOf(PRIORITIES, 'priority', value.toUpperCase())),
+    overdue: optional('overdue', (value) => oneOf(OVERDUE, 'overdue', value)) === 'true',
+    sort: optional('sort', (value) => oneOf(SORTS, 'sort', value)) ?? 'createdAt',
+    order: optional('order', (value) => oneOf(ORDERS, 'order', value)) ?? 'asc',
+    page: optional('page', (value) => wholeNumber(value, Number.MAX_SAFE_INTEGER, 'Invalid page. Use a number from 1')) ?? 1,
+    limit: optional('limit', (value) => wholeNumber(value, 100, 'Invalid limit. Use a number from 1 to 100')) ?? 20,
+    // A badly formed id becomes 0, which no category has.
+    categoryId: optional('categoryId', (value) => parseId(value) ?? 0),
+    search: query.get('search') || null,
+  };
+}
+
 // Returns undefined for a badly formed id, which then matches nothing.
 export function parseId(text) {
   return /^[1-9]\d*$/.test(text) ? Number(text) : undefined;

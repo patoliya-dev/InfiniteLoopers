@@ -68,6 +68,47 @@ Without a GitHub token everything still runs, except that no pull request is ope
 | `context7` | developer | Current library docs |
 | `playwright` | tester | Checking the UI in a browser |
 
+## Todo app: run, test and build a ticket
+For judges and their agents. Run every command from the repo root. The app needs Node.js 22.20+ and no keys.
+
+### Start the app
+```bash
+projects/todo-api/start.sh               # installs and serves http://localhost:8080
+PORT=9000 projects/todo-api/start.sh     # if port 8080 is taken
+```
+
+The server stays in the foreground; stop it with Ctrl+C. From a second terminal:
+
+```bash
+curl -i -X POST http://localhost:8080/todos -d '{"title": "Prepare demo", "priority": "HIGH"}'
+curl -i 'http://localhost:8080/todos?priority=high&sort=dueDate&limit=10'
+```
+
+### Run the test cases
+The tests start their own servers on free ports with temporary databases, so the app does not need to be running.
+
+```bash
+# All tests (installs first, exits non-zero on failure)
+projects/todo-api/test.sh
+
+# Only IL-5: search, filters, sorting and pagination
+(cd projects/todo-api && node --test test/todos-list.test.js test/acceptance-il5.test.js)
+
+# Only IL-3: categories, todos and subtasks
+(cd projects/todo-api && node --test test/categories.test.js test/todos.test.js test/subtasks.test.js test/acceptance-stage*.test.js)
+```
+
+### Build a ticket
+Do the [Setup](#setup) steps once, then in Claude Code run:
+
+```
+/build-ticket IL-5
+```
+
+When it shows the spec, reply `approve IL-5`. Nothing is coded before that. This needs access to the Jira site that holds the ticket. A ticket that is already built is not built again.
+
+The full API is in [the app's README](projects/todo-api/README.md).
+
 ## Apps
 Each app is created by a ticket, in the stack that ticket calls for. Every app has the same two commands.
 
@@ -93,8 +134,8 @@ The prompts that drive the workflow are `CLAUDE.md`, `.claude/agents/*.md` and `
 ## Practice tickets
 | Ticket | Spec, commits and test results |
 |---|---|
-| IL-3: base todo API | Not run yet |
-| IL-5: search, filters, sorting, pages | Not run yet |
+| IL-3: base todo API | [Spec](openspec/changes/archive/2026-12-26-il-3-base-todo-api/); commits `bfa8e29`, `ed0fd12`, `1bfc774`, `553a0c2` |
+| IL-5: search, filters, sorting, pages | [Spec](openspec/changes/archive/2026-12-26-il-5-todo-list-query/); commits `1af6bb9`, `2537211`; 71 of 71 tests passed |
 
 ## Manual edits
 To be confirmed by the team before submission.

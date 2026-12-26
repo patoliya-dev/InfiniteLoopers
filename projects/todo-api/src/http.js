@@ -33,12 +33,13 @@ async function readObject(request) {
 }
 
 async function handle(routes, request) {
-  const path = request.url.split('?')[0];
+  const [path, ...rest] = request.url.split('?');
+  const query = new URLSearchParams(rest.join('?'));
   for (const route of routes) {
     const match = request.method === route.method && path.match(route.path);
     if (!match) continue;
     const body = route.takesBody ? await readObject(request) : undefined;
-    return route.handle({ params: match.slice(1), body });
+    return route.handle({ params: match.slice(1), query, body });
   }
   throw new ApiError(404, 'Not found');
 }

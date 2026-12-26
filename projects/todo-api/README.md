@@ -10,6 +10,14 @@ Needs Node.js 22.20+.
 ./test.sh    # installs and runs all tests
 ```
 
+To run one test file, from this folder:
+
+```bash
+node --test test/todos-list.test.js
+```
+
+To build or extend this app from a ticket, see [the repo README](../../README.md#todo-app-run-test-and-build-a-ticket).
+
 ## Settings
 Optional. Set them in the environment or in `.env` (see `.env.example`).
 
@@ -91,12 +99,38 @@ curl -i -X POST http://localhost:8080/todos -d '{"title": "Prepare demo", "prior
 Errors: 400 field errors.
 
 ### GET /todos
-All todos in the order they were created, and their count.
+One page of the todos that match every filter sent, with `total` counting all matches. All parameters are optional.
+
+| Parameter | Values | Default |
+|---|---|---|
+| `status` | `TODO`, `IN_PROGRESS` or `DONE`, any case | All |
+| `priority` | `LOW`, `MEDIUM` or `HIGH`, any case | All |
+| `categoryId` | A category id; an unknown one matches nothing | All |
+| `search` | Text found in the title or description, any case; `%` and `_` are plain characters | All |
+| `overdue` | `true`: due before today (UTC) and not `DONE`; `false`: no effect | `false` |
+| `sort` | `createdAt`, `dueDate` or `priority` (`LOW`, `MEDIUM`, `HIGH` in `asc` order) | `createdAt` |
+| `order` | `asc` or `desc` | `asc` |
+| `page` | A whole number from 1; past the last page `data` is empty | `1` |
+| `limit` | A whole number from 1 to 100 | `20` |
+
+Todos without a due date come last when sorting by `dueDate`, in both orders. Todos with the same due date or priority stay in the order they were created. A repeated parameter uses its first value, and unknown ones are ignored.
 
 ```bash
-curl -i http://localhost:8080/todos
-# 200 {"data":[{"id":"1","title":"Prepare demo",...}],"total":1}
+curl -i 'http://localhost:8080/todos?status=TODO&priority=HIGH&sort=dueDate&page=1&limit=10'
+# 200 {"data":[{"id":"1","title":"Prepare demo",...}],"total":1,"page":1,"limit":10}
 ```
+
+Errors (400), reporting the first bad parameter in this order:
+
+| Message | When |
+|---|---|
+| `Invalid status. Allowed values: TODO, IN_PROGRESS, DONE` | Any other `status` |
+| `Invalid priority. Allowed values: LOW, MEDIUM, HIGH` | Any other `priority` |
+| `Invalid overdue. Allowed values: true, false` | Any other `overdue` |
+| `Invalid sort. Allowed values: createdAt, dueDate, priority` | Any other `sort` |
+| `Invalid order. Allowed values: asc, desc` | Any other `order` |
+| `Invalid page. Use a number from 1` | `page` is not a whole number from 1 to 9007199254740991 |
+| `Invalid limit. Use a number from 1 to 100` | `limit` is not a whole number from 1 to 100 |
 
 ### GET /todos/{id}
 
