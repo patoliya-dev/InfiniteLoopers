@@ -10,7 +10,7 @@ const STATUSES = ['TODO', 'IN_PROGRESS', 'DONE'];
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH'];
 const MAX_TITLE_LENGTH = 100;
 
-function title(value) {
+export function title(value) {
   const text = typeof value === 'string' ? value.trim() : '';
   if (!text) throw new ApiError(400, 'Title is required');
   // Spread counts Unicode characters, not UTF-16 units.
@@ -59,6 +59,18 @@ export function todoFields(body, categoryExists) {
   for (const [name, rule] of Object.entries(rules)) {
     if (body[name] !== undefined) fields[name] = rule(body[name]);
   }
+  return fields;
+}
+
+function done(value) {
+  if (typeof value !== 'boolean') throw new ApiError(400, 'Invalid request body');
+  return value;
+}
+
+export function subtaskFields(body) {
+  const fields = {};
+  if (body.title !== undefined) fields.title = title(body.title);
+  if (body.done !== undefined) fields.done = done(body.done);
   return fields;
 }
 

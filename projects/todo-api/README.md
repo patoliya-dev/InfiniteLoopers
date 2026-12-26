@@ -1,6 +1,6 @@
 # Todo API
 
-A JSON REST API for todos with categories and subtasks. Categories and todos are available now; subtask endpoints are not yet.
+A JSON REST API for todos with categories and subtasks.
 
 ## Run
 Needs Node.js 22.20+.
@@ -67,7 +67,7 @@ Errors: 404 `Category not found`, 409 `Category is in use` (a todo has this `cat
 | `dueDate` | A real date as `YYYY-MM-DD`, or `null`; past dates are allowed | `null` |
 | `categoryId` | The id of an existing category, as text, or `null` | `null` |
 
-The app sets `id`, `createdAt`, `updatedAt` (UTC, whole seconds) and `subtasks` (always `[]` for now).
+The app sets `id`, `createdAt`, `updatedAt` (UTC, whole seconds) and `subtasks`, a list of `{"id", "title", "done"}` changed only through the subtask endpoints.
 
 Field errors (400), reporting the first bad field in the order above:
 
@@ -115,9 +115,10 @@ curl -i -X PATCH http://localhost:8080/todos/1 -d '{"status": "IN_PROGRESS", "du
 # 200 {"id":"1","title":"Prepare demo",...,"status":"IN_PROGRESS",...,"dueDate":null,...}
 ```
 
-Errors: 404 `Todo not found`, 400 field errors.
+Errors: 404 `Todo not found`, 400 field errors, 409 `Complete all subtasks first` (`status` set to `DONE` while a subtask is not done).
 
 ### DELETE /todos/{id}
+Also deletes the todo's subtasks.
 
 ```bash
 curl -i -X DELETE http://localhost:8080/todos/1
@@ -125,3 +126,36 @@ curl -i -X DELETE http://localhost:8080/todos/1
 ```
 
 Errors: 404 `Todo not found`.
+
+### Subtasks
+`title` follows the todo title rules. `done` is `true` or `false`, and starts as `false`. Every subtask change sets the todo's `updatedAt`.
+
+A `DONE` todo cannot get a new subtask or have a subtask set to `done: false`; move it out of `DONE` first. Renaming or deleting its subtasks is allowed.
+
+### POST /todos/{id}/subtasks
+
+```bash
+curl -i -X POST http://localhost:8080/todos/1/subtasks -d '{"title": "Slides"}'
+# 201 {"id":"1","title":"Prepare demo",...,"subtasks":[{"id":"1","title":"Slides","done":false}],...}
+```
+
+Errors: 404 `Todo not found`, 400 `Title is required` or `Title must be 100 characters or less`, 409 `Todo is already done`.
+
+### PATCH /todos/{id}/subtasks/{subtaskId}
+Changes `title` and/or `done`, only as sent.
+
+```bash
+curl -i -X PATCH http://localhost:8080/todos/1/subtasks/1 -d '{"done": true}'
+# 200 {"id":"1","title":"Prepare demo",...,"subtasks":[{"id":"1","title":"Slides","done":true}],...}
+```
+
+Errors: 404 `Todo not found` or `Subtask not found`, 400 title errors or `Invalid request body` (`done` is not `true` or `false`), 409 `Todo is already done`.
+
+### DELETE /todos/{id}/subtasks/{subtaskId}
+
+```bash
+curl -i -X DELETE http://localhost:8080/todos/1/subtasks/1
+# 204
+```
+
+Errors: 404 `Todo not found` or `Subtask not found`.

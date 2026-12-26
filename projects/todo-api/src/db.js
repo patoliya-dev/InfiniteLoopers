@@ -21,6 +21,12 @@ const SCHEMA = `
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS subtasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    todo_id INTEGER NOT NULL REFERENCES todos (id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    done INTEGER NOT NULL
+  );
 `;
 
 const TODO_COLUMNS = `id, title, description, status, priority, due_date AS dueDate,
@@ -51,7 +57,36 @@ export function openDatabase(file) {
   const removeTodo = database.prepare('DELETE FROM todos WHERE id = ?');
   const todoInCategory = database.prepare('SELECT 1 FROM todos WHERE category_id = ? LIMIT 1');
 
+  const insertSubtask = database.prepare('INSERT INTO subtasks (todo_id, title, done) VALUES (?, ?, 0)');
+  const listSubtasks = database.prepare('SELECT id, title, done FROM subtasks WHERE todo_id = ? ORDER BY id');
+  const findSubtask = database.prepare('SELECT id, title, done FROM subtasks WHERE id = ? AND todo_id = ?');
+  const updateSubtask = database.prepare('UPDATE subtasks SET title = ?, done = ? WHERE id = ?');
+  const removeSubtask = database.prepare('DELETE FROM subtasks WHERE id = ?');
+  const openSubtask = database.prepare('SELECT 1 FROM subtasks WHERE todo_id = ? AND done = 0 LIMIT 1');
+
+  // All the writes made by work are kept, or none of them.
+  function transaction(work) {
+    database.exec('BEGIN');
+    try {
+      const result = work();
+      database.exec('COMMIT');
+      return result;
+    } catch (error) {
+      database.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
   return {
+    transaction,
+    subtasks: {
+      insert: (todoId, title) => insertSubtask.run(todoId, title),
+      list: (todoId) => listSubtasks.all(todoId),
+      find: (todoId, id) => findSubtask.get(id, todoId),
+      update: ({ id, title, done }) => updateSubtask.run(title, Number(done), id),
+      remove: (id) => removeSubtask.run(id),
+      hasOpen: (todoId) => openSubtask.get(todoId) !== undefined,
+    },
     categories: {
       findByKey: (key) => findByKey.get(key),
       insert: (name, key) => insert.get(name, key),

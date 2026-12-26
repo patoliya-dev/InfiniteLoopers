@@ -16,6 +16,6 @@
 
 ## 3. Stage 3: subtasks and rules (sub-task: new) - AC1, AC4, AC5, AC6, AC8
 
-- [ ] 3.1 Add, patch and delete subtasks, deleted with their todo; verify endpoint, validation, 404 and persistence tests pass
-- [ ] 3.2 Enforce the two subtask status rules; verify tests for both 409 messages and success after leaving DONE pass
-- [ ] 3.3 Document the subtask endpoints and rules; verify `./test.sh` and `./start.sh` on port 8080 from a fresh clone
+- [x] 3.1 Add, patch and delete subtasks, deleted with their todo; verify endpoint, validation, 404 and persistence tests pass
+- [x] 3.2 Enforce the two subtask status rules; verify tests for both 409 messages and success after leaving DONE pass
+- [x] 3.3 Document the subtask endpoints and rules; verify `./test.sh` and `./start.sh` on port 8080 from a fresh clone

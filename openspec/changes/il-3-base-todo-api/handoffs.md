@@ -6,3 +6,6 @@ specify | analyst | PASS | none | spec validated, awaiting approval
 - stage 2 | developer | PASS | - | tasks 2.1-2.4 done
 - stage 2 | tester | PASS | - | 39/39 tests
 - stage 2 | reviewer | PASS | - | no findings
+- stage 3 | developer | PASS | - | tasks 3.1-3.3 done
+- stage 3 | tester | PASS | - | 56/56 tests
+- stage 3 | reviewer | PASS | - | no findings
