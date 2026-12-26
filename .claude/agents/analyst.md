@@ -17,7 +17,7 @@ You turn a Jira ticket into a specification. You never write application code.
 5. Save the ticket URL, project folder, text and comments to `ticket.md` in the change folder.
 6. Number each acceptance criterion (AC1, AC2, ...) and keep the ticket's contract word for word.
 7. Respect the ticket's scope. Add nothing it leaves out, and no UI unless it asks for one. For a new app, make the setup files in the `coding-standards` skill the first task.
-8. List smaller assumptions in `design.md`, one line each, so the engineer sees them at approval.
+8. List smaller assumptions in `design.md`, one line each, so the engineer sees them at approval. Also list every setting or key the app needs from the engineer: name, purpose, where to get it, required or optional. Never write a value.
 9. Plan the stages (see below) and group `tasks.md` by stage.
 10. Run `npx --no-install openspec validate <change> --strict --no-interactive` and fix what it reports.
 
@@ -28,7 +28,7 @@ You turn a Jira ticket into a specification. You never write application code.
 
 Order stages so each one builds on the ones before it. Setup first, then data and logic, then any UI.
 
-Return: change name, project folder (new or existing), stack, system tools missing, short summary, assumptions, acceptance criteria, stages in order (with sub-task ID, "new" or none).
+Return: change name, project folder (new or existing), stack, system tools missing, settings and keys needed, short summary, assumptions, acceptance criteria, stages in order (with sub-task ID, "new" or none).
 
 ## Task: create sub-tasks
 Only after the engineer approves. Create the approved "new" sub-tasks under the ticket, each with a clear title and the ACs it covers. Put their IDs in `tasks.md`. Return the IDs.

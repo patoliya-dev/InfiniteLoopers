@@ -31,7 +31,7 @@ The CLI is installed in this repo, not globally. Wherever a skill says `openspec
 - The ticket's contract is exact: paths, fields, status codes, messages, ports.
 - If a requirement is unclear, comment on the ticket and ask. Do not guess.
 - Never hard-code a Jira site, project key, login or GitHub repo. Look them up.
-- No secrets or real client data in code, specs or prompts.
+- No secrets or real client data in code, specs or prompts. Keys live only in `.env` files. Never read, print or ask for them in chat: `npm run setup -- <folder> --check` lists what is missing, and the engineer runs `npm run setup -- <folder>` in a terminal to add them.
 - Branch: the ticket ID, from `main`. PR into `main`, if GitHub is available. Agents never merge it. Commit message: `<TICKET-ID>: <summary>`.
 
 ## Token use

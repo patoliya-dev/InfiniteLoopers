@@ -24,11 +24,13 @@ Needs Node.js 22.20+, Git and Claude Code. Google Chrome is only needed for tick
 
 ```bash
 npm install
-export GITHUB_PERSONAL_ACCESS_TOKEN=...   # optional, see .env.example
+npm run setup    # asks for missing keys and saves them in .env (ignored by Git)
 npm run doctor   # checks the setup
 ```
 
 In Claude Code, run `/mcp`, approve the servers in `.mcp.json` and sign in to `atlassian` with your own account. The Jira site is found from the ticket ID, so nothing is hard-coded.
+
+If an app needs its own settings, `/build-ticket` names them and you add them with `npm run setup -- projects/<app>`. Keys are never typed into the chat.
 
 Without a GitHub token everything still runs, except that no pull request is opened.
 
@@ -74,5 +76,5 @@ To be confirmed by the team before submission.
 .claude/             agents and skills
 openspec/            specs and one change per ticket
 projects/<app>/      one folder per app, created by a ticket
-scripts/doctor.mjs   setup check
+scripts/             setup check, key setup, MCP sign-in headers
 ```
