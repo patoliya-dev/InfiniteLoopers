@@ -9,10 +9,10 @@
 
 ## 2. Stage 2: todos (sub-task: new) - AC1, AC2, AC3, AC5, AC6, AC8
 
-- [ ] 2.1 Add create, list and read todos with defaults and field validation; verify tests for the ticket example, order, total and each error pass
-- [ ] 2.2 Add patch and delete todos; verify tests for partial update, clearing with null, `updatedAt` and 404 pass
-- [ ] 2.3 Block deleting a category in use; verify the 409 test and a todo restart-persistence test pass
-- [ ] 2.4 Document the todo endpoints and update the code map; verify against the running app
+- [x] 2.1 Add create, list and read todos with defaults and field validation; verify tests for the ticket example, order, total and each error pass
+- [x] 2.2 Add patch and delete todos; verify tests for partial update, clearing with null, `updatedAt` and 404 pass
+- [x] 2.3 Block deleting a category in use; verify the 409 test and a todo restart-persistence test pass
+- [x] 2.4 Document the todo endpoints and update the code map; verify against the running app
 
 ## 3. Stage 3: subtasks and rules (sub-task: new) - AC1, AC4, AC5, AC6, AC8
 

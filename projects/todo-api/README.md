@@ -1,6 +1,6 @@
 # Todo API
 
-A JSON REST API for todos with categories and subtasks. Categories are available now.
+A JSON REST API for todos with categories and subtasks. Categories and todos are available now; subtask endpoints are not yet.
 
 ## Run
 Needs Node.js 22.20+.
@@ -54,4 +54,74 @@ curl -i -X DELETE http://localhost:8080/categories/1
 # 204
 ```
 
-Errors: 404 `Category not found`.
+Errors: 404 `Category not found`, 409 `Category is in use` (a todo has this `categoryId`).
+
+### Todo fields
+
+| Field | Rules | If not sent on create |
+|---|---|---|
+| `title` | Required, 1 to 100 characters after trimming spaces | Error |
+| `description` | Text or `null` | `null` |
+| `status` | `TODO`, `IN_PROGRESS` or `DONE` | `TODO` |
+| `priority` | `LOW`, `MEDIUM` or `HIGH` | `MEDIUM` |
+| `dueDate` | A real date as `YYYY-MM-DD`, or `null`; past dates are allowed | `null` |
+| `categoryId` | The id of an existing category, as text, or `null` | `null` |
+
+The app sets `id`, `createdAt`, `updatedAt` (UTC, whole seconds) and `subtasks` (always `[]` for now).
+
+Field errors (400), reporting the first bad field in the order above:
+
+| Message | When |
+|---|---|
+| `Title is required` | `title` is missing on create, `null`, not text or blank |
+| `Title must be 100 characters or less` | `title` is too long |
+| `Invalid request body` | `description` is not text or `null` |
+| `Invalid status. Allowed values: TODO, IN_PROGRESS, DONE` | Any other `status`, including `null` |
+| `Invalid priority. Allowed values: LOW, MEDIUM, HIGH` | Any other `priority`, including `null` |
+| `Invalid due date. Use YYYY-MM-DD` | Wrong format or a day that does not exist |
+| `Category does not exist` | No category has this `categoryId` |
+
+### POST /todos
+
+```bash
+curl -i -X POST http://localhost:8080/todos -d '{"title": "Prepare demo", "priority": "HIGH", "dueDate": "2026-12-31"}'
+# 201 {"id":"1","title":"Prepare demo","description":null,"status":"TODO","priority":"HIGH","dueDate":"2026-12-31","categoryId":null,"subtasks":[],"createdAt":"2026-12-26T05:00:00Z","updatedAt":"2026-12-26T05:00:00Z"}
+```
+
+Errors: 400 field errors.
+
+### GET /todos
+All todos in the order they were created, and their count.
+
+```bash
+curl -i http://localhost:8080/todos
+# 200 {"data":[{"id":"1","title":"Prepare demo",...}],"total":1}
+```
+
+### GET /todos/{id}
+
+```bash
+curl -i http://localhost:8080/todos/1
+# 200 {"id":"1","title":"Prepare demo",...}
+```
+
+Errors: 404 `Todo not found`.
+
+### PATCH /todos/{id}
+Changes only the fields sent and sets `updatedAt`, even for `{}`. `null` clears `description`, `dueDate` or `categoryId`.
+
+```bash
+curl -i -X PATCH http://localhost:8080/todos/1 -d '{"status": "IN_PROGRESS", "dueDate": null}'
+# 200 {"id":"1","title":"Prepare demo",...,"status":"IN_PROGRESS",...,"dueDate":null,...}
+```
+
+Errors: 404 `Todo not found`, 400 field errors.
+
+### DELETE /todos/{id}
+
+```bash
+curl -i -X DELETE http://localhost:8080/todos/1
+# 204
+```
+
+Errors: 404 `Todo not found`.

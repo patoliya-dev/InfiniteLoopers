@@ -11,6 +11,8 @@ JavaScript (ES modules) on Node >=22.20: `node:http`, `node:sqlite`, `node:test`
 - Input validation: `src/validate.js`
 - Schema and queries: `src/db.js`
 - Categories: `src/categories.js`, `test/categories.test.js`
+- Todos: `src/todos.js`, `test/todos.test.js`
+- Stage 1 acceptance (categories, run and test scripts): `test/acceptance-stage1.test.js`
 - Shared API behaviour: `test/api.test.js`
 - Test server helper: `test/helpers.js`
 

@@ -26,7 +26,10 @@ export function categoryRoutes(db) {
       path: /^\/categories\/([^/]+)$/,
       handle({ params }) {
         const id = parseId(params[0]);
-        if (id === undefined || !db.categories.remove(id)) throw new ApiError(404, 'Category not found');
+        const notFound = new ApiError(404, 'Category not found');
+        if (id === undefined) throw notFound;
+        if (db.todos.usesCategory(id)) throw new ApiError(409, 'Category is in use');
+        if (!db.categories.remove(id)) throw notFound;
         return { status: 204 };
       },
     },
