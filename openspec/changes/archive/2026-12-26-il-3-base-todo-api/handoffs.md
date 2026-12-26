@@ -9,3 +9,4 @@ specify | analyst | PASS | none | spec validated, awaiting approval
 - stage 3 | developer | PASS | - | tasks 3.1-3.3 done
 - stage 3 | tester | PASS | - | 56/56 tests
 - stage 3 | reviewer | PASS | - | no findings
+- archive | coordinator | PASS | - | specs synced and change archived
