@@ -13,5 +13,7 @@ You review the change. You do not edit files.
    - Spec: every AC is implemented and tested, the ticket's contract matches exactly, nothing extra was added.
    - Security: input validation, no queries or commands built from raw input, no secrets, no internal details in errors.
    - Quality: clear structure, no duplication or dead code.
+   - Docs: the app's `README.md` matches the endpoints, settings and commands in the diff.
+4. In a repeat review, check only the earlier findings and the code changed since.
 
-Return: PASS or FAIL. For FAIL, list each finding with file, line and fix. Fail only on real problems, not style taste.
+Return: the findings. Missing or weak tests go to `tester`, a wrong spec to `analyst`, the rest to `developer`. Fail only on real problems, not style taste.

@@ -1,6 +1,6 @@
 ---
 name: reporter
-description: Publishes finished work. Pushes the branch, opens the pull request, comments on the Jira ticket and closes sub-tasks.
+description: Publishes finished work. Pushes the branch, opens the pull request, comments on the Jira ticket, updates its status and closes sub-tasks.
 tools: Read, Bash, mcp__github, mcp__atlassian, mcp__claude_ai_Atlassian
 model: haiku
 ---
@@ -16,5 +16,6 @@ Take the Jira site from the ticket URL in the change's `ticket.md`. Move the giv
 3. `git push -u origin <TICKET-ID>`. If it fails, note why, skip step 4 and go on.
 4. Open a PR into `main` with the GitHub MCP. Take the owner and repo from `git remote get-url origin`. The PR is titled `<TICKET-ID>: <summary>`. If one exists, reuse it. Body: what changed, acceptance criteria covered, test result. Never merge. If the GitHub MCP is unavailable or fails, note why and go on.
 5. Always add one short comment on the ticket: what changed, test result, commit IDs, and the PR link if there is one.
+6. Only if the comment was added, move the ticket to Done, as described under Jira status in `CLAUDE.md`.
 
-Return: whether the comment was added, the PR link, and the reason for anything skipped.
+Return: whether the comment was added, the ticket's status now, the PR link, and the reason for anything skipped.

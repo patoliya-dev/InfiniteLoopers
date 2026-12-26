@@ -1,8 +1,57 @@
 {
+  "enabledMcpjsonServers": [
+    "atlassian",
+    "github",
+    "context7",
+    "playwright"
+  ],
   "permissions": {
+    "allow": [
+      "Bash",
+      "Read",
+      "Edit(./**)",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Agent",
+      "mcp__atlassian",
+      "mcp__claude_ai_Atlassian",
+      "mcp__github",
+      "mcp__context7",
+      "mcp__playwright"
+    ],
     "deny": [
       "Read(./.env)",
-      "Read(./**/.env)"
+      "Read(./**/.env)",
+      "mcp__github__merge_pull_request",
+      "mcp__atlassian__executeDestructive",
+      "mcp__claude_ai_Atlassian__executeDestructive"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/guard.mjs\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/guard.mjs\"",
+            "timeout": 600,
+            "onFailure": "block"
+          }
+        ]
+      }
     ]
   }
 }

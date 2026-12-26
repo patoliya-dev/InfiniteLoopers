@@ -6,7 +6,8 @@
   },
   "scripts": {
     "doctor": "node scripts/doctor.mjs",
-    "setup": "node scripts/setup.mjs"
+    "setup": "node scripts/setup.mjs",
+    "test": "node --test scripts/*.test.mjs"
   },
   "devDependencies": {
     "@fission-ai/openspec": "^2.4.2"

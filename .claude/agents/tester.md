@@ -17,4 +17,4 @@ Only if the ticket has UI criteria: check the running app once with Playwright, 
 
 Edit test files only. Do not change a test just to match wrong behaviour.
 
-Return: pass or fail, and for each failure the AC, expected result and actual result.
+Return: the test count, and one finding per failure with its expected and actual result. A wrong test is yours to fix, not a finding.

@@ -19,6 +19,33 @@ Run it in Claude Code with `/build-ticket <TICKET-ID>`.
 | `reviewer` | Checks spec match, security, quality | Sonnet |
 | `reporter` | Pushes, opens the PR, comments on Jira | Haiku |
 
+### Before, during and after a ticket
+| When | What happens | Who |
+|---|---|---|
+| Once per laptop | `npm install`, `npm run setup`, `npm run doctor`, sign in with `/mcp` | Engineer |
+| Before the spec | Checks the workspace, creates the ticket branch and moves the ticket to In Progress | `/build-ticket` |
+| Before any code | The spec lists the stack, tools, settings and keys. An engineer approves it | Analyst, engineer |
+| Before changing an existing app | Runs its current tests, to know it works | `/build-ticket` |
+| During the build | A new app gets its setup files first, then features, tests and review | Agents |
+| After the build | Starts the app to prove it runs, comments on Jira, moves the ticket to Done and shows the run command | `/build-ticket` |
+
+### How the agents work together
+Each agent is started by `/build-ticket` with its own context and replies in one fixed format: a status and numbered findings, each with an owner. For example, when the reviewer finds a security problem, that finding goes to the developer, who fixes it. The tests run again and the reviewer checks the fix. After three failed rounds, the command stops and asks an engineer.
+
+Every handoff is recorded in `handoffs.md` next to the ticket's spec. The developer updates the app's README in the same change, and the reviewer checks it against the code.
+
+### Safety hooks
+Instructions can be missed, so `scripts/guard.mjs` enforces the main rules on every agent, without using model tokens:
+- **No code before approval.** Only an engineer's own reply, such as `approve PROJ-123`, unlocks app code. If the spec changes later, it needs approval again.
+- **No failing commits.** Claude's commits run the changed app's tests first and are blocked if they fail.
+- **No dangerous commands:** admin rights, force pushes, pushes to `main`, deleting files outside the repo, discarding uncommitted work and reading `.env` files are blocked.
+- **No commits on `main`**, and agents cannot merge pull requests. On a ticket branch the message must start with the ticket ID.
+
+### Permissions
+`.claude/settings.json` lets agents edit files here, run commands and use the four MCP servers without asking each time, so a ticket runs from start to finish. It takes effect once you trust the folder in Claude Code. This means commands run on your computer unattended: the hooks block the known dangerous ones, not every possible one.
+
+It still stops for an unclear ticket, spec approval, a missing tool or key, or repeated failures.
+
 ## Setup
 Needs Node.js 22.20+, Git and Claude Code. Google Chrome is only needed for tickets with a UI. Anything else an app needs is listed in its spec before it is built.
 
@@ -36,7 +63,7 @@ Without a GitHub token everything still runs, except that no pull request is ope
 
 | MCP server | Used by | For |
 |---|---|---|
-| `atlassian` | analyst, reporter | Read tickets, comment, sub-tasks |
+| `atlassian` | analyst, reporter | Read tickets, comment, update status, sub-tasks |
 | `github` | reporter | Pull requests |
 | `context7` | developer | Current library docs |
 | `playwright` | tester | Checking the UI in a browser |

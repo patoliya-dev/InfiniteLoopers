@@ -10,8 +10,9 @@ First read `projects/<app>/CLAUDE.md`. Its conventions win over the general rule
 ## New app
 Create these with the first ticket, before any feature code:
 - `start.sh` and `test.sh`: executable, `set -euo pipefail`, `cd` to their own folder, install dependencies, then run. They must work on a fresh clone. `start.sh` loads `.env` if it exists and uses the port the ticket gives.
-- `CLAUDE.md`, under 40 lines: stack and versions, folder structure, conventions, how tests start the app.
+- `CLAUDE.md`, under 40 lines: stack and versions, a code map (one line per feature: its files), conventions, how tests start the app.
 - `.gitignore` for dependencies, build output, local data and `.env`. `.env.example` if there are settings: a comment above each one says what it is and where to get it, and starts with `Optional` if the app runs without it. Give a default wherever one is safe. `npm run setup` reads this file to ask the engineer.
+- `README.md`: start and test commands, settings, and for an API every endpoint with its inputs, responses and errors.
 - A row in the Apps table of the root `README.md`.
 
 Use the stack's standard layout, official tools and a lock file. Add a dependency only when it saves real work.
