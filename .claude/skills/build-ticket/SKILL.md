@@ -14,7 +14,7 @@ Do not read code or diffs yourself. Run the steps in order. If there is no ticke
 1. **Check**: run `npm run doctor`. Stop on any FAIL. On a WARN, tell the engineer what is missing and the command that fixes it, and ask once: add it now, or go on without it. If no Jira tool is available or signed in, stop and ask them to run `/mcp` and sign in to `atlassian`.
 2. **Branch**: switch to `$ARGUMENTS` if it exists. Otherwise create it from the latest `main`.
 3. **Specify**: run `analyst` (task: specify). If it returns questions, they are now a comment on the ticket. Ask the engineer too. If answered, run it again with the answers. If not, stop.
-4. **Approve**: show the summary, project folder, stack, anything to install, settings and keys the app needs, assumptions, acceptance criteria, stages and the change folder path. **Stop and wait for approval.** For requested changes, run `analyst` again and ask again.
+4. **Approve**: show the summary, project folder, stack, anything to install, settings and keys the app needs, assumptions, acceptance criteria, stages and the change folder path. End with: reply "approve $ARGUMENTS" to start building. Ask in a normal message, not a question dialog, because a hook records the reply. **Stop and wait for approval.** For requested changes, run `analyst` again and ask again.
 5. **Tools**: if a needed system tool is missing, give the engineer the install command and wait. Never install system software yourself.
 6. **Sub-tasks**: if new ones were approved, run `analyst` (task: create sub-tasks).
 

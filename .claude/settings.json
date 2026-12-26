@@ -2,7 +2,34 @@
   "permissions": {
     "deny": [
       "Read(./.env)",
-      "Read(./**/.env)"
+      "Read(./**/.env)",
+      "mcp__github__merge_pull_request"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/guard.mjs\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/guard.mjs\"",
+            "timeout": 600,
+            "onFailure": "block"
+          }
+        ]
+      }
     ]
   }
 }

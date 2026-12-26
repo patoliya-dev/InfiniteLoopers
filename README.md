@@ -34,6 +34,12 @@ Each agent is started by `/build-ticket` with its own context and replies in one
 
 Every handoff is recorded in `handoffs.md` next to the ticket's spec. The developer updates the app's README in the same change, and the reviewer checks it against the code.
 
+### Safety hooks
+Instructions can be missed, so `scripts/guard.mjs` enforces the main rules on every agent, without using model tokens:
+- **No code before approval.** Only an engineer's own reply, such as `approve PROJ-123`, unlocks app code. If the spec changes later, it needs approval again.
+- **No failing commits.** Claude's commits run the changed app's tests first and are blocked if they fail.
+- **No commits on `main`**, and agents cannot merge pull requests. On a ticket branch the message must start with the ticket ID.
+
 ## Setup
 Needs Node.js 22.20+, Git and Claude Code. Google Chrome is only needed for tickets with a UI. Anything else an app needs is listed in its spec before it is built.
 

@@ -39,7 +39,7 @@ findings:
 - The owner answers each finding by its number: `F1 fixed`, or `F1 disputed` with a reason.
 
 ## Rules
-- No code before an engineer approves the spec.
+- No code before an engineer approves the spec. Hooks (`scripts/guard.mjs`) block app code without that approval, and commits whose tests fail. If one blocks you, fix the reason. Never work around it.
 - The ticket's contract is exact: paths, fields, status codes, messages, ports.
 - If a requirement is unclear, comment on the ticket and ask. Do not guess.
 - Never hard-code a Jira site, project key, login or GitHub repo. Look them up.
