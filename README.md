@@ -27,7 +27,7 @@ Run it in Claude Code with `/build-ticket <TICKET-ID>`.
 | Before any code | The spec lists the stack, tools, settings and keys. An engineer approves it | Analyst, engineer |
 | Before changing an existing app | Runs its current tests, to know it works | `/build-ticket` |
 | During the build | A new app gets its setup files first, then features, tests and review | Agents |
-| After the build | Starts the app to prove it runs, comments on Jira, moves the ticket to Done and shows the run command | `/build-ticket` |
+| After the build | Starts the app to prove it runs, pushes, comments on Jira, moves the ticket to Done and shows the run command | `/build-ticket` |
 
 ### How the agents work together
 Each agent is started by `/build-ticket` with its own context and replies in one fixed format: a status and numbered findings, each with an owner. For example, when the reviewer finds a security problem, that finding goes to the developer, who fixes it. The tests run again and the reviewer checks the fix. After three failed rounds, the command stops and asks an engineer.
@@ -36,7 +36,7 @@ Every handoff is recorded in `handoffs.md` next to the ticket's spec. The develo
 
 ### Safety hooks
 Instructions can be missed, so `scripts/guard.mjs` enforces the main rules on every agent, without using model tokens:
-- **No code before approval.** Only an engineer's own reply, such as `approve PROJ-123`, unlocks app code. If the spec changes later, it needs approval again.
+- **No code before approval.** Only an engineer's own reply with the ticket ID, `approve PROJ-123`, unlocks app code. A plain "yes" does not. App files changed by a hidden route are reported right after the command. If the spec changes later, it needs approval again.
 - **No failing commits.** Claude's commits run the changed app's tests first and are blocked if they fail.
 - **No dangerous commands:** admin rights, force pushes, pushes to `main`, deleting files outside the repo, discarding uncommitted work and reading `.env` files are blocked.
 - **No commits on `main`**, and agents cannot merge pull requests. On a ticket branch the message must start with the ticket ID.
