@@ -34,7 +34,7 @@ if (!process.stdin.isTTY) {
 
 const problemWith = (name, value) => {
   if (/['\r\n]/.test(value)) return 'It cannot contain a single quote or a line break.';
-  if ((value.match(/github_pat_|gh[a-z]_|ATATT/g) ?? []).length > 1) return 'It looks pasted more than once.';
+  if ((value.match(/github_pat_|gh[a-z]_/g) ?? []).length > 1) return 'It looks pasted more than once.';
   if (name === 'GITHUB_PERSONAL_ACCESS_TOKEN' && !/^(github_pat_|gh[a-z]_)\w+$/.test(value)) return 'It does not look like a GitHub token.';
 };
 
@@ -74,4 +74,4 @@ const quote = (value) => (/^[\w./:@%+,=-]*$/.test(value) ? value : `'${value}'`)
 writeFileSync(file, Object.entries(saved).map(([name, value]) => `${name}=${quote(value)}\n`).join(''), { mode: 0o600 });
 chmodSync(file, 0o600);
 console.log(`\nSaved to ${file}. Git ignores this file.`);
-if (folder === '.') console.log('In Claude Code, open /mcp and reconnect github and atlassian. Then run: npm run doctor');
+if (folder === '.') console.log('In Claude Code, open /mcp and reconnect github, and sign in to atlassian if you have not yet. Then run: npm run doctor');
